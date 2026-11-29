@@ -25,7 +25,7 @@ export interface RuntimeConfig {
 
 export const DEFAULTS: RuntimeConfig = {
   cloudModel: "gemini-3.5-flash-lite",
-  ttsModel: "gemini-3.1-flash-tts-preview",
+  ttsModel: "gemini-3.8-flash-tts",
   maxFollowups: 2,
 };
 

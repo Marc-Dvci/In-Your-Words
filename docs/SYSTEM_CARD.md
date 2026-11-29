@@ -25,7 +25,7 @@ credibility, consistency or truthfulness.
 | The guard | Deterministic TypeScript and Kotlin, `core/src/guard.ts` and its port | Accepts a question only if every content word is the witness's and the question is open |
 | Statement draft | `gemini-3.5-flash-lite` through Firebase AI Logic | Drafts first-person sentences, each citing the witness's quotes |
 | Statement check | Deterministic code, `core/src/trace.ts` | Keeps only sentences built from their quotes |
-| Read-back | `gemini-3.1-flash-tts-preview` through Firebase AI Logic | Reads the kept statement aloud |
+| Read-back | `gemini-3.8-flash-tts` through Firebase AI Logic | Reads the kept statement aloud |
 | Seal | SHA-256 on the device; Firestore keeps the fingerprint and the server's time | Proves the account existed, unchanged, at that time |
 | Evaluation accounts | 120 witness descriptions from Mickes (2018), UK Data Service, DOI 10.5255/UKDA-SN-853369, CC BY 4.0 | Measures the guard on real witnesses' words |
 

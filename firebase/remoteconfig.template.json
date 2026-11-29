@@ -6,7 +6,7 @@
       "valueType": "STRING"
     },
     "tts_model": {
-      "defaultValue": { "value": "gemini-3.1-flash-tts-preview" },
+      "defaultValue": { "value": "gemini-3.8-flash-tts" },
       "description": "Model that reads a drafted statement back",
       "valueType": "STRING"
     },

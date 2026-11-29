@@ -37,6 +37,21 @@ export async function draft(s: Services, a: SealedAccount): Promise<{ text: stri
   return { text, result: trace(text, parsed.sentences ?? []), ms };
 }
 
+/** The speech models answer with raw 16-bit samples or with a WAV file. Returns the samples of either, and their rate. */
+function pcm16(bytes: Uint8Array<ArrayBuffer>, mimeType: string): { rate: number; samples: DataView } {
+  const view = new DataView(bytes.buffer);
+  const id = (at: number) => String.fromCharCode(...bytes.subarray(at, at + 4));
+  if (id(0) !== "RIFF") return { rate: Number(/rate=(\d+)/.exec(mimeType)?.[1] ?? 24000), samples: view };
+  let rate = 24000;
+  for (let at = 12; at + 8 <= bytes.length;) {
+    const size = view.getUint32(at + 4, true);
+    if (id(at) === "fmt ") rate = view.getUint32(at + 12, true);
+    if (id(at) === "data") return { rate, samples: new DataView(bytes.buffer, at + 8, Math.min(size, bytes.length - at - 8)) };
+    at += 8 + size + (size % 2);
+  }
+  throw new Error("no audio returned");
+}
+
 /** Reads the kept sentences aloud and calls `onEnd` when the reading finishes. Returns a function that stops it. */
 export async function speak(s: Services, text: string, onEnd: () => void): Promise<() => void> {
   const model = getGenerativeModel(s.ai, {
@@ -49,11 +64,12 @@ export async function speak(s: Services, text: string, onEnd: () => void): Promi
   const r = await model.generateContent(`Read this witness statement slowly and clearly:\n\n${text}`);
   const part = r.response.inlineDataParts()?.[0]?.inlineData;
   if (!part) throw new Error("no audio returned");
-  const rate = Number(/rate=(\d+)/.exec(part.mimeType)?.[1] ?? 24000);
-  const bytes = Uint8Array.from(atob(part.data), (c) => c.charCodeAt(0));
-  const view = new DataView(bytes.buffer);
+  const { rate, samples: view } = pcm16(
+    Uint8Array.from(atob(part.data), (c) => c.charCodeAt(0)),
+    part.mimeType,
+  );
   const ctx = new AudioContext({ sampleRate: rate });
-  const buf = ctx.createBuffer(1, bytes.length / 2, rate);
+  const buf = ctx.createBuffer(1, Math.floor(view.byteLength / 2), rate);
   const ch = buf.getChannelData(0);
   for (let i = 0; i < ch.length; i++) ch[i] = view.getInt16(i * 2, true) / 32768;
   const src = ctx.createBufferSource();
